@@ -6,9 +6,9 @@ A full-stack platform for job seekers to track applications, manage resumes, aut
 
 ```
 ┌──────────────┐     ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-│   React +    │────▶│  Spring Boot │────▶│  Python      │     │   MySQL      │
-│  Tailwind    │     │  REST APIs   │     │  FastAPI     │     │   Database   │
-│  (Port 3000) │     │  (Port 8080) │     │  (Port 8000) │     │  (Port 3306) │
+│   HTML, CSS  │────▶│  Spring Boot │────▶│  Python      │     │   MySQL      │
+│  Vanilla JS  │     │  REST APIs   │     │  FastAPI     │     │   Database   │
+│   (Port 80)  │     │  (Port 8080) │     │  (Port 8000) │     │  (Port 3306) │
 └──────────────┘     └──────┬───────┘     └──────────────┘     └──────────────┘
                             │                                        ▲
                             └────────────────────────────────────────┘
@@ -18,7 +18,7 @@ A full-stack platform for job seekers to track applications, manage resumes, aut
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React.js, Tailwind CSS, Recharts |
+| Frontend | HTML5, Vanilla CSS, Vanilla JS, Chart.js |
 | Backend | Java 17, Spring Boot 3.2, JPA |
 | Auth | JWT + BCrypt |
 | AI Service | Python 3.11, FastAPI, TextBlob |
@@ -96,7 +96,7 @@ cd backend
 cd frontend
 npm install
 npm start
-# Opens at http://localhost:3000
+# Opens at http://localhost:80
 ```
 
 ### Demo Account
@@ -109,12 +109,10 @@ After running seed data:
 ## Project Structure
 
 ```
-├── frontend/              # React + Tailwind CSS
-│   ├── src/
-│   │   ├── components/    # Layout, StatCard, StatusBadge
-│   │   ├── context/       # AuthContext, ThemeContext
-│   │   ├── pages/         # All page components
-│   │   └── services/      # API client (Axios)
+├── frontend/              # HTML, CSS, Vanilla JS
+│   ├── css/               # Modular styling
+│   ├── js/                # Logic and API calls
+│   ├── *.html             # View templates
 │   └── Dockerfile
 ├── backend/               # Spring Boot
 │   └── src/main/java/com/jobtracker/

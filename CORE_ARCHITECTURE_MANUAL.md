@@ -100,7 +100,7 @@ The entry point. The `@SpringBootApplication` annotation triggers Spring to scan
 ### A. The Security Layer (`config/` & `security/`)
 Security dictates who is allowed to talk to the Backend.
 *   **`JwtUtil.java`**: A utility class containing two massive functions: `generateToken()` and `validateToken()`. It uses `io.jsonwebtoken.Jwts` to cryptographically sign a payload containing the User's Email using the `JWT_SECRET`. 
-*   **`JwtFilter.java`**: This class extends `OncePerRequestFilter`. Every single time the React/HTML frontend makes an API call, this filter intercepts it.
+*   **`JwtFilter.java`**: This class extends `OncePerRequestFilter`. Every single time the HTML/JS frontend makes an API call, this filter intercepts it. It extracts the JWT from the `Authorization` header, validates the cryptographically signed payload, and sets the authenticated user context for the request.
     ```java
     String authHeader = request.getHeader("Authorization");
     if (authHeader != null && authHeader.startsWith("Bearer ")) {
