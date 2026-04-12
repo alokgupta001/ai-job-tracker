@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applications — JobTracker AI</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand"><div class="brand-icon">🚀</div><div class="brand-text">JobTracker AI</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="applications.html" class="nav-item active"><span class="nav-icon">📋</span> Applications</a>
+                <a href="resumes.html" class="nav-item"><span class="nav-icon">📄</span> Resumes</a>
+                <a href="reports.html" class="nav-item"><span class="nav-icon">📈</span> Weekly Reports</a>
+                <a href="ats-tool.html" class="nav-item"><span class="nav-icon">🤖</span> ATS Simulation <span class="nav-badge">NEW</span></a>
+                <a href="insights.html" class="nav-item"><span class="nav-icon">🧠</span> AI Insights <span class="nav-badge">NEW</span></a>
+            </nav>
+            <div class="sidebar-footer"><a href="#" class="nav-item logout-btn"><span class="nav-icon">🚪</span> Sign Out</a></div>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="hamburger">☰</button>
+                <div class="page-title">My Applications</div>
+                <div class="topbar-right"><button class="btn btn-ghost btn-icon theme-toggle">🌓</button></div>
+            </header>
+            <div class="page-container">
+                <div class="card animate-in" style="margin-bottom: 1.25rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                            <input type="text" id="search-input" class="form-control" placeholder="🔍 Search companies..." style="width: 240px;">
+                            <select id="status-filter" class="form-control" style="width: 180px;">
+                                <option value="">All Statuses</option>
+                                <option value="Applied">Applied</option>
+                                <option value="Interview Scheduled">Interview Scheduled</option>
+                                <option value="Offer Received">Offer Received</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <a href="add-application.html" class="btn btn-primary">+ New Application</a>
+                    </div>
+                </div>
+                <div class="card animate-in stagger-2">
+                    <div style="overflow-x: auto;">
+                        <table class="table" id="applications-table">
+                            <thead>
+                                <tr><th>Company</th><th>Role</th><th>Date</th><th>Status</th><th>Sentiment</th><th></th></tr>
+                            </thead>
+                            <tbody><tr><td colspan="6" style="text-align:center; padding:2rem;"><div class="skeleton" style="height:20px; width:200px; margin:0 auto;"></div></td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/applications.js"></script>
+</body>
+</html>

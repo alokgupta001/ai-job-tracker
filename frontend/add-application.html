@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Application - AI Job Tracker</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <div style="width: 32px; height: 32px; background: var(--highlight); border-radius: 8px; box-shadow: 0 0 15px var(--highlight);"></div>
+                JobTracker AI
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">Dashboard</a>
+                <a href="applications.html" class="nav-item active">Applications</a>
+                <a href="resumes.html" class="nav-item">Resumes</a>
+                <a href="reports.html" class="nav-item">Weekly Reports</a>
+                <a href="ats-tool.html" class="nav-item">ATS Simulation <span class="badge badge-info pulse-primary" style="font-size: 0.6rem">NEW</span></a>
+                <a href="insights.html" class="nav-item">AI Insights <span class="badge badge-info pulse-primary" style="font-size: 0.6rem">NEW</span></a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="hamburger">☰</button>
+                <div class="page-title">Add New Application</div>
+                <div class="topbar-right">
+                    <button class="theme-toggle btn" style="background: transparent; border: none; font-size: 1.2rem; cursor: pointer;">🌓</button>
+                    <button class="logout-btn btn btn-accent" style="padding: 0.4rem 1rem;">Logout</button>
+                </div>
+            </header>
+            <div class="page-container animate-fade-up">
+                <div class="card" style="max-width: 700px;">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--highlight);">Application Details</h3>
+                    <form id="add-app-form">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="form-group">
+                                <label for="companyName">Company Name</label>
+                                <input type="text" id="companyName" class="form-control" placeholder="e.g. Google" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="jobRole">Job Role</label>
+                                <input type="text" id="jobRole" class="form-control" placeholder="e.g. Software Engineer" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="location">Location</label>
+                                <input type="text" id="location" class="form-control" placeholder="e.g. San Francisco, CA">
+                            </div>
+                            <div class="form-group">
+                                <label for="platform">Platform</label>
+                                <input type="text" id="platform" class="form-control" placeholder="e.g. LinkedIn">
+                            </div>
+                            <div class="form-group">
+                                <label for="applicationDate">Application Date</label>
+                                <input type="date" id="applicationDate" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="status">Status</label>
+                                <select id="status" class="form-control">
+                                    <option value="Applied">Applied</option>
+                                    <option value="Interview Scheduled">Interview Scheduled</option>
+                                    <option value="Offer Received">Offer Received</option>
+                                    <option value="Rejected">Rejected</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="followUpDate">Follow-up Date</label>
+                                <input type="date" id="followUpDate" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1rem;">
+                            <label for="notes">Notes</label>
+                            <textarea id="notes" class="form-control" rows="3" placeholder="Any notes about this application..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="recruiterFeedback">Recruiter Feedback (optional — triggers AI analysis)</label>
+                            <textarea id="recruiterFeedback" class="form-control" rows="3" placeholder="Paste any feedback from the recruiter..."></textarea>
+                        </div>
+                        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                            <button type="submit" class="btn btn-primary" style="flex: 1; padding: 0.8rem;">Save Application</button>
+                            <a href="applications.html" class="btn" style="flex: 0.5; padding: 0.8rem; text-align: center; background: rgba(255,255,255,0.1); color: var(--text-main);">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        document.getElementById('add-app-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type=submit]');
+            btn.textContent = 'Saving...';
+            btn.disabled = true;
+
+            const payload = {
+                companyName: document.getElementById('companyName').value,
+                jobRole: document.getElementById('jobRole').value,
+                location: document.getElementById('location').value,
+                platform: document.getElementById('platform').value,
+                applicationDate: document.getElementById('applicationDate').value,
+                status: document.getElementById('status').value,
+                followUpDate: document.getElementById('followUpDate').value || null,
+                notes: document.getElementById('notes').value,
+                recruiterFeedback: document.getElementById('recruiterFeedback').value || null
+            };
+
+            try {
+                const res = await window.apiFetch('/api/applications', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    window.ui.showToast('Application saved!', 'success');
+                    setTimeout(() => { window.location.href = '/applications.html'; }, 1000);
+                } else {
+                    window.ui.showToast('Failed to save application', 'error');
+                    btn.textContent = 'Save Application';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error(err);
+                window.ui.showToast('Server error', 'error');
+                btn.textContent = 'Save Application';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

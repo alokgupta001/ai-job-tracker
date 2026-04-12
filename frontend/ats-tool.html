@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Simulation — JobTracker AI</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/ats.css?v=3">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand"><div class="brand-icon">🚀</div><div class="brand-text">JobTracker AI</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="applications.html" class="nav-item"><span class="nav-icon">📋</span> Applications</a>
+                <a href="resumes.html" class="nav-item"><span class="nav-icon">📄</span> Resumes</a>
+                <a href="reports.html" class="nav-item"><span class="nav-icon">📈</span> Weekly Reports</a>
+                <a href="ats-tool.html" class="nav-item active"><span class="nav-icon">🤖</span> ATS Simulation <span class="nav-badge">NEW</span></a>
+                <a href="insights.html" class="nav-item"><span class="nav-icon">🧠</span> AI Insights <span class="nav-badge">NEW</span></a>
+            </nav>
+            <div class="sidebar-footer"><a href="#" class="nav-item logout-btn"><span class="nav-icon">🚪</span> Sign Out</a></div>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="hamburger">☰</button>
+                <div class="page-title">🤖 ATS Resume Scanner</div>
+                <div class="topbar-right"><button class="btn btn-ghost btn-icon theme-toggle">🌓</button></div>
+            </header>
+            <div class="page-container">
+                <div class="ats-layout">
+                    <div class="card animate-in">
+                        <div class="card-header"><div class="card-title">📝 Input</div></div>
+                        <form id="ats-form">
+                            <div class="form-group">
+                                <label for="jobTitle">Job Title</label>
+                                <input type="text" id="jobTitle" class="form-control" placeholder="e.g. Senior Software Engineer" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="jobDescription">Job Description</label>
+                                <textarea id="jobDescription" class="form-control" rows="7" placeholder="Paste the full job description..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Your Resume</label>
+                                <div class="resume-input-tabs" style="display:flex;gap:0;margin-bottom:0.75rem;">
+                                    <button type="button" class="btn btn-ghost resume-tab active" data-tab="paste" style="border-radius:var(--radius-sm) 0 0 var(--radius-sm);flex:1;font-size:0.82rem;">📝 Paste Text</button>
+                                    <button type="button" class="btn btn-ghost resume-tab" data-tab="upload" style="border-radius:0 var(--radius-sm) var(--radius-sm) 0;flex:1;font-size:0.82rem;">📄 Upload File</button>
+                                </div>
+                                <div id="paste-panel">
+                                    <textarea id="resumeText" class="form-control" rows="9" placeholder="Paste your resume content..."></textarea>
+                                </div>
+                                <div id="upload-panel" style="display:none;">
+                                    <div style="border:2px dashed var(--border-glow);border-radius:var(--radius-md);padding:2rem;text-align:center;background:rgba(240,185,11,0.02);cursor:pointer;transition:all var(--transition-fast);" id="ats-drop-zone">
+                                        <div style="font-size:2.5rem;margin-bottom:0.5rem;">📎</div>
+                                        <p style="color:var(--text-secondary);font-weight:500;margin-bottom:0.5rem;">Drag & drop your resume or click to browse</p>
+                                        <p style="color:var(--text-dim);font-size:0.8rem;">Supports PDF, DOCX, and TXT files</p>
+                                        <input type="file" id="ats-resume-file" accept=".pdf,.docx,.txt,.doc" style="display:none;">
+                                    </div>
+                                    <div id="ats-file-info" style="display:none;margin-top:0.75rem;padding:0.75rem;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius-sm);display:none;">
+                                        <span style="color:var(--accent-emerald);font-weight:600;" id="ats-file-name"></span>
+                                        <button type="button" id="ats-file-clear" class="btn btn-ghost" style="padding:0.2rem 0.5rem;font-size:0.75rem;margin-left:0.5rem;color:var(--accent-rose);">✕ Remove</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:100%;padding:0.85rem;font-size:1rem;">
+                                🔍 Analyze with AI
+                            </button>
+                        </form>
+                    </div>
+                    <div id="ats-results" style="display:none;">
+                        <div class="card animate-in" id="score-card">
+                            <div id="verdict-box"></div>
+                            <div class="score-circle" id="score-ring">
+                                <div class="score-number" id="score-val">0<span class="score-suffix">%</span></div>
+                            </div>
+                        </div>
+                        <div class="card animate-in" style="margin-top:1.25rem;">
+                            <div class="card-header"><div class="card-title">🔑 Keywords</div></div>
+                            <div id="keywords-box" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+                        </div>
+                        <div class="card animate-in" style="margin-top:1.25rem;">
+                            <div class="card-header"><div class="card-title">✅ Formatting Checks</div></div>
+                            <div id="checks-box"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/ats.js"></script>
+</body>
+</html>

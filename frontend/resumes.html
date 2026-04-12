@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumes — JobTracker AI</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand"><div class="brand-icon">🚀</div><div class="brand-text">JobTracker AI</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="applications.html" class="nav-item"><span class="nav-icon">📋</span> Applications</a>
+                <a href="resumes.html" class="nav-item active"><span class="nav-icon">📄</span> Resumes</a>
+                <a href="reports.html" class="nav-item"><span class="nav-icon">📈</span> Weekly Reports</a>
+                <a href="ats-tool.html" class="nav-item"><span class="nav-icon">🤖</span> ATS Simulation <span class="nav-badge">NEW</span></a>
+                <a href="insights.html" class="nav-item"><span class="nav-icon">🧠</span> AI Insights <span class="nav-badge">NEW</span></a>
+            </nav>
+            <div class="sidebar-footer"><a href="#" class="nav-item logout-btn"><span class="nav-icon">🚪</span> Sign Out</a></div>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="hamburger">☰</button>
+                <div class="page-title">📄 Resume Manager</div>
+                <div class="topbar-right"><button class="btn btn-ghost btn-icon theme-toggle">🌓</button></div>
+            </header>
+            <div class="page-container">
+                <div class="card animate-in" style="margin-bottom:1.25rem;">
+                    <div class="card-header"><div class="card-title">Upload New Resume</div></div>
+                    <p style="color:var(--text-dim);font-size:0.9rem;margin-bottom:1rem;">Upload PDF or DOCX to keep track of different tailored resumes. Use the ATS tool to score them.</p>
+                    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+                        <input type="file" id="resume-file" class="form-control" accept=".pdf,.docx,.doc,.txt" style="max-width:280px;">
+                        <input type="text" id="resume-name" class="form-control" placeholder="Resume Name (e.g. SWE v2)" style="max-width:220px;">
+                        <input type="url" id="overleaf-link" class="form-control" placeholder="Overleaf Link (optional)" style="max-width:280px;">
+                        <button id="upload-btn" class="btn btn-primary">⬆️ Upload</button>
+                        <a href="https://www.overleaf.com/project" target="_blank" class="btn btn-accent" style="text-decoration:none;">📝 Edit on Overleaf</a>
+                    </div>
+                    <p style="color:var(--text-dim);font-size:0.78rem;margin-top:0.75rem;">💡 Tip: Create or edit your resume on <a href="https://www.overleaf.com/gallery/tagged/cv" target="_blank" style="color:var(--accent-gold);font-weight:600;">Overleaf Templates</a>, then paste the project link above when uploading.</p>
+                </div>
+                <div class="card animate-in stagger-2">
+                    <div class="card-header"><div class="card-title">My Resumes</div></div>
+                    <table class="table">
+                        <thead><tr><th>Name</th><th>Version</th><th>Overleaf</th><th>Actions</th></tr></thead>
+                        <tbody id="resume-list">
+                            <tr><td colspan="4" style="text-align:center;color:var(--text-dim);">Loading resumes…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+    (function () {
+        const tbody = document.getElementById('resume-list');
+
+        async function loadResumes() {
+            const res = await apiFetch('/api/resumes');
+            if (!res.ok || !Array.isArray(res.data)) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);">Unable to load resumes.</td></tr>';
+                return;
+            }
+            if (res.data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);">No resumes yet. Upload one above!</td></tr>';
+                return;
+            }
+            tbody.innerHTML = res.data.map(r => `
+                <tr>
+                    <td><strong style="color:var(--text-primary)">${r.resumeName}</strong></td>
+                    <td><span class="badge badge-info">v${r.version}</span></td>
+                    <td>${r.overleafLink
+                        ? `<a href="${r.overleafLink}" target="_blank" class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.8rem;color:var(--accent-emerald);">📝 Edit</a>`
+                        : `<a href="https://www.overleaf.com/project" target="_blank" class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.8rem;">+ Create</a>`}</td>
+                    <td style="display:flex;gap:0.4rem;">
+                        <button class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.8rem;" onclick="downloadResume(${r.id})">📥 Download</button>
+                        <button class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.8rem;color:var(--accent-rose);" onclick="deleteResume(${r.id})">🗑️ Delete</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        window.downloadResume = async function (id) {
+            const token = localStorage.getItem('jwt_token');
+            const resp = await fetch(`/api/resumes/download/${id}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!resp.ok) { window.ui.showToast('Download failed', 'error'); return; }
+            const blob = await resp.blob();
+            const cd = resp.headers.get('content-disposition') || '';
+            const match = cd.match(/filename="?([^"]+)"?/);
+            const filename = match ? match[1] : 'resume.pdf';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        };
+
+        window.deleteResume = async function (id) {
+            if (!confirm('Delete this resume?')) return;
+            const res = await apiFetch(`/api/resumes/${id}`, { method: 'DELETE' });
+            if (res.ok) { window.ui.showToast('Resume deleted', 'success'); loadResumes(); }
+            else { window.ui.showToast('Delete failed', 'error'); }
+        };
+
+        document.getElementById('upload-btn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('resume-file');
+            const nameInput = document.getElementById('resume-name');
+            const linkInput = document.getElementById('overleaf-link');
+            const file = fileInput.files[0];
+            const name = nameInput.value.trim();
+            if (!file || !name) { window.ui.showToast('Please select a file and enter a name', 'error'); return; }
+
+            const fd = new FormData();
+            fd.append('file', file);
+            fd.append('resumeName', name);
+            if (linkInput.value.trim()) fd.append('overleafLink', linkInput.value.trim());
+
+            const token = localStorage.getItem('jwt_token');
+            try {
+                const resp = await fetch('/api/resumes/upload', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: fd
+                });
+                if (resp.ok) {
+                    window.ui.showToast('Resume uploaded!', 'success');
+                    fileInput.value = '';
+                    nameInput.value = '';
+                    linkInput.value = '';
+                    loadResumes();
+                } else {
+                    const err = await resp.json().catch(() => ({}));
+                    window.ui.showToast(err.error || 'Upload failed', 'error');
+                }
+            } catch (e) {
+                window.ui.showToast('Upload failed', 'error');
+            }
+        });
+
+        loadResumes();
+    })();
+    </script>
+</body>
+</html>

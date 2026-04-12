@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Insights — JobTracker AI</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/insights.css?v=3">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand"><div class="brand-icon">🚀</div><div class="brand-text">JobTracker AI</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="applications.html" class="nav-item"><span class="nav-icon">📋</span> Applications</a>
+                <a href="resumes.html" class="nav-item"><span class="nav-icon">📄</span> Resumes</a>
+                <a href="reports.html" class="nav-item"><span class="nav-icon">📈</span> Weekly Reports</a>
+                <a href="ats-tool.html" class="nav-item"><span class="nav-icon">🤖</span> ATS Simulation <span class="nav-badge">NEW</span></a>
+                <a href="insights.html" class="nav-item active"><span class="nav-icon">🧠</span> AI Insights <span class="nav-badge">NEW</span></a>
+            </nav>
+            <div class="sidebar-footer"><a href="#" class="nav-item logout-btn"><span class="nav-icon">🚪</span> Sign Out</a></div>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="hamburger">☰</button>
+                <div class="page-title">🧠 AI Performance Insights</div>
+                <div class="topbar-right"><button class="btn btn-ghost btn-icon theme-toggle">🌓</button></div>
+            </header>
+            <div class="page-container">
+                <!-- Hero Metrics -->
+                <div class="insights-hero" id="insight-metrics">
+                    <div class="insight-metric animate-in stagger-1"><div class="insight-metric-value" id="m-analyzed">0</div><div class="insight-metric-label">Feedback Analyzed</div></div>
+                    <div class="insight-metric animate-in stagger-2"><div class="insight-metric-value" id="m-strengths">0</div><div class="insight-metric-label">Strengths Identified</div></div>
+                    <div class="insight-metric animate-in stagger-3"><div class="insight-metric-value" id="m-weaknesses">0</div><div class="insight-metric-label">Areas to Improve</div></div>
+                </div>
+
+                <div class="insights-grid">
+                    <div class="card animate-in stagger-2" style="height:380px;display:flex;flex-direction:column;">
+                        <div class="card-header"><div class="card-title">📊 Top Weaknesses</div></div>
+                        <div style="flex-grow:1;position:relative;"><canvas id="weaknessChart"></canvas></div>
+                    </div>
+                    <div class="card animate-in stagger-3" style="height:380px;display:flex;flex-direction:column;">
+                        <div class="card-header"><div class="card-title">🎯 Strength vs Weakness</div></div>
+                        <div style="flex-grow:1;position:relative;display:flex;align-items:center;justify-content:center;"><canvas id="radarChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- AI Recommendations -->
+                <div class="card animate-in stagger-4" style="margin-bottom:1.5rem;">
+                    <div class="card-header"><div class="card-title">🧠 AI Recommendations</div></div>
+                    <div id="recs-container"><div class="skeleton" style="height:50px;margin-bottom:8px;"></div><div class="skeleton" style="height:50px;"></div></div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="card animate-in">
+                    <div class="card-header"><div class="card-title">📅 Feedback Timeline</div></div>
+                    <div class="timeline" id="timeline-box"><div style="text-align:center;padding:2rem;color:var(--text-dim)">Loading...</div></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/insights.js"></script>
+</body>
+</html>

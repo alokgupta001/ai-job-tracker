@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports — JobTracker AI</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand"><div class="brand-icon">🚀</div><div class="brand-text">JobTracker AI</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="applications.html" class="nav-item"><span class="nav-icon">📋</span> Applications</a>
+                <a href="resumes.html" class="nav-item"><span class="nav-icon">📄</span> Resumes</a>
+                <a href="reports.html" class="nav-item active"><span class="nav-icon">📈</span> Weekly Reports</a>
+                <a href="ats-tool.html" class="nav-item"><span class="nav-icon">🤖</span> ATS Simulation <span class="nav-badge">NEW</span></a>
+                <a href="insights.html" class="nav-item"><span class="nav-icon">🧠</span> AI Insights <span class="nav-badge">NEW</span></a>
+            </nav>
+            <div class="sidebar-footer"><a href="#" class="nav-item logout-btn"><span class="nav-icon">🚪</span> Sign Out</a></div>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <button class="hamburger">☰</button>
+                <div class="page-title">📈 Weekly Reports</div>
+                <div class="topbar-right"><button class="btn btn-ghost btn-icon theme-toggle">🌓</button></div>
+            </header>
+            <div class="page-container">
+                <div class="card animate-in" style="margin-bottom:1.25rem;">
+                    <div class="card-header"><div class="card-title">Analytics Overview</div></div>
+                    <p style="color:var(--text-dim);font-size:0.9rem;">Your weekly performance metrics are automatically computed. Track conversion rates and progress over time.</p>
+                </div>
+                <div class="card animate-in stagger-2">
+                    <div style="overflow-x:auto;">
+                        <table class="table">
+                            <thead><tr><th>Period</th><th>Apps</th><th>Interviews</th><th>Rejections</th><th>Offers</th><th>Conversion</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong style="color:var(--text-primary)">Mar 1 — Mar 7, 2026</strong></td>
+                                    <td>6</td>
+                                    <td style="color:var(--accent-blue)">2</td>
+                                    <td style="color:var(--accent-red)">1</td>
+                                    <td style="color:var(--accent-green)">1</td>
+                                    <td><span class="badge badge-success">33.3%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+</html>
