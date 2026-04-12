@@ -40,24 +40,32 @@ A full-stack platform for job seekers to track applications, manage resumes, aut
 
 ---
 
-## Quick Start
+## Quick Start (For New Developers)
 
-### Prerequisites
-- Docker & Docker Compose
-
-### Run with Docker (Recommended)
+### 1. Fork and Clone
+Fork this repository to your GitHub account, then clone it to your machine:
 ```bash
-# Clone the project
-cp .env.example .env     # Edit .env with your config
-
-# Start all services
-docker-compose up --build
-
-# Access the app
-# Frontend: http://localhost
-# Backend:  http://localhost:8080
-# AI:       http://localhost:8000
+git clone https://github.com/YourUsername/ai-job-tracker.git
+cd ai-job-tracker
 ```
+
+### 2. Set up Environment Variables
+Duplicate the example file and fill in your secure credentials (like database passwords and API keys). *Note: Your `.env` will remain secure locally because of the `.gitignore`.*
+```bash
+cp .env.example .env
+```
+Open `.env` and fill in your details.
+
+### 3. Run with Docker (Recommended & Easiest)
+You do not need to install Java, Python, or MySQL locally. Docker handles everything, including automatically building the database and injecting placeholder data via `schema.sql` and `seed.sql`.
+```bash
+docker-compose up --build -d
+```
+
+### 4. Access the App
+- **Frontend / Dashboard:** http://localhost  *(or http://localhost:80)*
+- **Backend API:**  http://localhost:8080
+- **AI Service:**   http://localhost:8000
 
 ### Run Locally (Development)
 
