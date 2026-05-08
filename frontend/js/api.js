@@ -1,9 +1,14 @@
-// Central fetch wrapper — uses relative URLs so Nginx proxies correctly
+// Central fetch wrapper — handles both Docker (relative) and Local (absolute) environments
+const API_BASE_URL = (window.location.hostname === 'localhost' && window.location.port !== '80' && window.location.port !== '')
+  ? 'http://localhost:8080'
+  : '';
+
 function getToken() {
   return localStorage.getItem('jwt_token');
 }
 
 async function apiFetch(endpoint, options = {}) {
+  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
   const token = getToken();
   const headers = {
     'Content-Type': 'application/json',
@@ -15,7 +20,7 @@ async function apiFetch(endpoint, options = {}) {
   }
 
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(url, {
       ...options,
       headers
     });
