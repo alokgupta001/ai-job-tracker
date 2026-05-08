@@ -22,9 +22,14 @@ async function loadApplications() {
             if (app.status === 'Rejected') statusClass = 'danger';
 
             let sentimentBadge = '<span style="color:var(--text-dim)">—</span>';
+            const hasFeedback = app.recruiterFeedback && app.recruiterFeedback.trim().length > 0;
+            
             if (app.sentimentResult === 'Positive') sentimentBadge = '<span class="badge badge-success">Positive</span>';
-            if (app.sentimentResult === 'Negative') sentimentBadge = '<span class="badge badge-danger">Negative</span>';
-            if (app.sentimentResult === 'Neutral') sentimentBadge = '<span class="badge badge-info">Neutral</span>';
+            else if (app.sentimentResult === 'Negative') sentimentBadge = '<span class="badge badge-danger">Negative</span>';
+            else if (app.sentimentResult === 'Neutral') sentimentBadge = '<span class="badge badge-info">Neutral</span>';
+            else if (hasFeedback) {
+                sentimentBadge = `<button onclick="analyzeApp(${app.id})" class="btn" style="padding:0.2rem 0.5rem;font-size:0.7rem;background:var(--accent-gold);color:#000;border:none;border-radius:4px;cursor:pointer;font-weight:bold;box-shadow:0 0 10px rgba(240,185,11,0.3)">Analyze</button>`;
+            }
 
             return `
                 <tr>
@@ -33,11 +38,40 @@ async function loadApplications() {
                     <td style="color:var(--text-dim)">${app.applicationDate ? new Date(app.applicationDate).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) : '—'}</td>
                     <td><span class="badge badge-${statusClass}">${app.status}</span></td>
                     <td>${sentimentBadge}</td>
-                    <td><button onclick="deleteApp(${app.id})" class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.8rem;color:var(--accent-red)">Delete</button></td>
+                    <td style="display:flex; gap:0.5rem; justify-content: flex-end;">
+                        <button onclick="deleteApp(${app.id})" class="btn btn-ghost" style="padding:0.3rem 0.6rem;font-size:0.8rem;color:var(--accent-rose)">Delete</button>
+                    </td>
                 </tr>`;
         }).join('');
     } catch (e) { console.error(e); }
 }
+
+window.analyzeApp = async function(id) {
+    try {
+        window.ui.showToast('Analyzing...', 'info');
+        const res = await window.apiFetch(`/api/applications/${id}`);
+        if (!res || !res.ok) throw new Error('Failed to fetch');
+        
+        const app = res.data;
+        const updateRes = await window.apiFetch(`/api/applications/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                ...app,
+                recruiterFeedback: app.recruiterFeedback + ' ' // Hack to trigger change in older backend logic, but my new logic handles it too
+            })
+        });
+
+        if (updateRes && updateRes.ok) {
+            window.ui.showToast('Analysis complete!', 'success');
+            loadApplications();
+        } else {
+            window.ui.showToast('Analysis failed', 'error');
+        }
+    } catch (e) {
+        console.error(e);
+        window.ui.showToast('Error during analysis', 'error');
+    }
+};
 
 window.deleteApp = async function(id) {
     if (!confirm('Delete this application?')) return;

@@ -34,6 +34,15 @@ public class ApplicationService {
         return applicationRepository.findByUserIdOrderByCreatedAtDesc(userId);
     }
 
+    public Application getApplication(Long id, Long userId) {
+        Application app = applicationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Application not found"));
+        if (!app.getUser().getId().equals(userId)) {
+            throw new RuntimeException("Unauthorized");
+        }
+        return app;
+    }
+
     public Application createApplication(ApplicationDto dto, User user) {
         Application app = Application.builder()
                 .user(user)
@@ -48,14 +57,21 @@ public class ApplicationService {
                 .notes(dto.getNotes())
                 .build();
 
+        // Perform initial save to get ID
         app = applicationRepository.save(app);
 
         // If feedback is provided, analyze sentiment
         if (dto.getRecruiterFeedback() != null && !dto.getRecruiterFeedback().isBlank()) {
-            var result = sentimentService.analyzeFeedback(dto.getRecruiterFeedback());
-            app.setSentimentResult(result.getSentimentLabel());
-            app = applicationRepository.save(app);
-            saveFeedbackInsight(app, result);
+            try {
+                var result = sentimentService.analyzeFeedback(dto.getRecruiterFeedback());
+                app.setSentimentResult(result.getSentimentLabel());
+                app = applicationRepository.save(app);
+                saveFeedbackInsight(app, result);
+            } catch (Exception e) {
+                // Fallback sentiment already handled by service
+                app.setSentimentResult("Neutral");
+                applicationRepository.save(app);
+            }
         }
 
         return app;
@@ -78,17 +94,29 @@ public class ApplicationService {
         app.setFollowUpDate(dto.getFollowUpDate());
         app.setNotes(dto.getNotes());
 
-        // Re-analyze sentiment if feedback changed
-        if (dto.getRecruiterFeedback() != null && !dto.getRecruiterFeedback().isBlank()) {
-            if (!dto.getRecruiterFeedback().equals(app.getRecruiterFeedback())) {
-                var result = sentimentService.analyzeFeedback(dto.getRecruiterFeedback());
+        String newFeedback = dto.getRecruiterFeedback();
+        String oldFeedback = app.getRecruiterFeedback();
+
+        // Re-analyze sentiment if feedback changed OR if sentiment is missing/Unknown
+        boolean feedbackChanged = newFeedback != null && !newFeedback.equals(oldFeedback);
+        boolean sentimentMissing = app.getSentimentResult() == null || 
+                                 app.getSentimentResult().equalsIgnoreCase("Unknown") || 
+                                 app.getSentimentResult().equalsIgnoreCase("Mixed");
+
+        if (newFeedback != null && !newFeedback.isBlank()) {
+            if (feedbackChanged || sentimentMissing) {
+                var result = sentimentService.analyzeFeedback(newFeedback);
                 app.setSentimentResult(result.getSentimentLabel());
-                app.setRecruiterFeedback(dto.getRecruiterFeedback());
+                app.setRecruiterFeedback(newFeedback);
                 app = applicationRepository.save(app);
                 saveFeedbackInsight(app, result);
                 return app;
             }
-            app.setRecruiterFeedback(dto.getRecruiterFeedback());
+            app.setRecruiterFeedback(newFeedback);
+        } else if (newFeedback == null || newFeedback.isBlank()) {
+            // Feedback was removed
+            app.setRecruiterFeedback(null);
+            app.setSentimentResult(null);
         }
 
         return applicationRepository.save(app);
@@ -118,12 +146,16 @@ public class ApplicationService {
 
         app.setRecruiterFeedback(feedback);
 
-        // Analyze sentiment
-        var result = sentimentService.analyzeFeedback(feedback);
-        app.setSentimentResult(result.getSentimentLabel());
-
-        app = applicationRepository.save(app);
-        saveFeedbackInsight(app, result);
+        try {
+            var result = sentimentService.analyzeFeedback(feedback);
+            app.setSentimentResult(result.getSentimentLabel());
+            app = applicationRepository.save(app);
+            saveFeedbackInsight(app, result);
+        } catch (Exception e) {
+            app.setSentimentResult("Neutral");
+            app = applicationRepository.save(app);
+        }
+        
         return app;
     }
 

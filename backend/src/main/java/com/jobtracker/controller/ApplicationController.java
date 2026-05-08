@@ -32,6 +32,18 @@ public class ApplicationController {
         return ResponseEntity.ok(applicationService.getApplications(user.getId(), status, search));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getApplication(
+            @AuthenticationPrincipal User user,
+            @PathVariable Long id) {
+        try {
+            Application app = applicationService.getApplication(id, user.getId());
+            return ResponseEntity.ok(app);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
     @PostMapping
     public ResponseEntity<?> createApplication(
             @AuthenticationPrincipal User user,

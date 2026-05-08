@@ -48,5 +48,5 @@ def extract_insights(text: str, polarity: float):
         "extracted_strengths": strengths,
         "improvement_areas": improvement_areas,
         "keywords": keywords,
-        "sentiment_label": "POSITIVE" if polarity > 0.1 else ("NEGATIVE" if polarity < -0.1 else "MIXED")
+        "sentiment_label": "POSITIVE" if polarity > 0.1 else ("NEGATIVE" if polarity < -0.1 else "NEUTRAL")
     }

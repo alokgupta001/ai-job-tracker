@@ -114,9 +114,10 @@ public class InsightService {
     }
 
     private List<String> parseJsonList(String json) {
-        if (json == null || json.trim().isEmpty()) return Collections.emptyList();
+        if (json == null || json.trim().isEmpty() || json.equals("null")) return Collections.emptyList();
         try {
-            return objectMapper.readValue(json, new TypeReference<List<String>>() {});
+            List<String> result = objectMapper.readValue(json, new TypeReference<List<String>>() {});
+            return result != null ? result : Collections.emptyList();
         } catch (Exception e) {
             return Collections.emptyList();
         }
